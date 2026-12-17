@@ -1,0 +1,34 @@
+# DigitalOcean App Platform spec. Create with: doctl apps create --spec .do/app.yaml
+# The Next.js app lives in site/, so source_dir is required.
+name: nudoor-payments
+region: nyc
+services:
+  - name: web
+    source_dir: site
+    github:
+      repo: kenshinmax/nudoor
+      branch: main
+      deploy_on_push: true
+    environment_slug: node-js
+    build_command: npm run build
+    run_command: npm start
+    http_port: 3000
+    instance_count: 1 # keep at 1 until the rate limiter and webhook dedupe move to a shared store
+    instance_size_slug: apps-s-1vcpu-1gb
+    health_check:
+      http_path: /
+    envs:
+      # NEXT_PUBLIC_* values are inlined at build time, so they must be available to the build.
+      - { key: NEXT_PUBLIC_SITE_URL, scope: RUN_AND_BUILD_TIME, value: "https://REPLACE-WITH-YOUR-DOMAIN" }
+      - { key: NEXT_PUBLIC_PLAUSIBLE_DOMAIN, scope: RUN_AND_BUILD_TIME, value: "" }
+      - { key: NEXT_PUBLIC_CAL_LINK, scope: RUN_AND_BUILD_TIME, value: "" }
+      - { key: NEXT_PUBLIC_TURNSTILE_SITE_KEY, scope: RUN_AND_BUILD_TIME, value: "" }
+      - { key: STRIPE_SECRET_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: STRIPE_WEBHOOK_SECRET, scope: RUN_TIME, type: SECRET }
+      - { key: STRIPE_PRICE_HEALTH_CHECK, scope: RUN_TIME }
+      - { key: RESEND_API_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: EMAIL_FROM, scope: RUN_TIME, value: "Nudoor Payments <hello@REPLACE-WITH-YOUR-DOMAIN>" }
+      - { key: TEAM_EMAIL, scope: RUN_TIME }
+      - { key: HUBSPOT_TOKEN, scope: RUN_TIME, type: SECRET }
+      - { key: TURNSTILE_SECRET_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: REQUIRE_INTEGRATIONS, scope: RUN_TIME, value: "true" }

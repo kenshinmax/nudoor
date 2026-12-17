@@ -1,0 +1,9 @@
+# __DOMAIN__ is replaced by setup.sh. Caddy gets and renews the TLS certificate automatically.
+__DOMAIN__ {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.__DOMAIN__ {
+	redir https://__DOMAIN__{uri} permanent
+}
